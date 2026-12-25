@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.LinuxMobile" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/lm_primary</item>
+        <item name="colorOnPrimary">@color/lm_on_primary</item>
+        <item name="colorSurface">@color/lm_surface</item>
+        <item name="colorOnSurface">@color/lm_text_primary</item>
+        <item name="android:windowBackground">@color/lm_bg</item>
+        <item name="android:statusBarColor">@color/lm_bg</item>
+        <item name="android:navigationBarColor">@color/lm_bg</item>
+    </style>
+
+    <style name="Theme.LinuxMobile.Fullscreen" parent="Theme.LinuxMobile">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+    </style>
+</resources>

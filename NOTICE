@@ -1,0 +1,41 @@
+Linux Mobile
+Copyright 2026 Linux Mobile Contributors
+
+This application code (Kotlin UI, Android services, JNI wrapper, ISO builder,
+and RFB client) is licensed under the Apache License, Version 2.0.
+
+THIRD-PARTY SOFTWARE NOTICES AND LICENSES
+=========================================
+
+1. QEMU (qemu-system-aarch64, qemu-img)
+   License: GNU General Public License v2.0 (GPL-2.0-only)
+   Source:  https://www.qemu.org/download/
+   Note:    Invoked as a standalone executable process packaged in nativeLibraryDir
+            and controlled over QMP/VNC IPC. Build scripts and any patches are
+            provided in native/ inside this repository.
+
+2. GLib
+   License: GNU Lesser General Public License v2.1+ (LGPL-2.1-or-later)
+   Source:  https://gitlab.gnome.org/GNOME/glib
+
+3. Pixman
+   License: MIT License
+   Source:  https://www.pixman.org/
+
+4. libslirp
+   License: BSD-3-Clause
+   Source:  https://gitlab.freedesktop.org/slirp/libslirp
+
+5. EDK2 / ArmVirtQemu (QEMU_EFI.fd)
+   License: BSD-2-Clause-Patent
+   Source:  https://github.com/tianocore/edk2
+
+6. zlib / PCRE2 / libffi
+   zlib:   zlib License
+   PCRE2:  BSD-3-Clause
+   libffi: MIT License
+
+7. Linux Distributions (downloaded separately by the user)
+   Ubuntu ARM64: Canonical Ltd. (https://cloud-images.ubuntu.com/)
+   Debian ARM64: Debian Project (https://cloud.debian.org/)
+   Each distribution and package inside it is governed by its own license.

@@ -1,0 +1,66 @@
+name: Build QEMU AArch64 for Android (arm64-v8a)
+
+on:
+  workflow_dispatch:
+    inputs:
+      qemu_version:
+        description: "QEMU release version"
+        required: false
+        default: "9.1.2"
+  push:
+    paths:
+      - "native/**"
+      - ".github/workflows/build-qemu-android.yml"
+
+jobs:
+  build-qemu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install host build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential python3 python3-venv python3-pip meson ninja-build \
+            pkg-config curl xz-utils bzip2 flex bison git
+
+      - name: Setup Android NDK r27c
+        uses: nttld/setup-ndk@v1
+        id: ndk
+        with:
+          ndk-version: r27c
+
+      - name: Build QEMU runtime deps (cacheable)
+        id: cache-deps
+        uses: actions/cache@v4
+        with:
+          path: native/out/arm64-v8a
+          key: qemu-deps-android-arm64-${{ hashFiles('native/build-deps-android.sh') }}
+
+      - name: Cross-compile dependencies
+        if: steps.cache-deps.outputs.cache-hit != 'true'
+        env:
+          ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
+          ANDROID_API: "26"
+        run: bash native/build-deps-android.sh
+
+      - name: Cross-compile QEMU system emulator & qemu-img
+        env:
+          ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
+          ANDROID_API: "26"
+          QEMU_VER: ${{ github.event.inputs.qemu_version || '9.1.2' }}
+        run: bash native/build-qemu-android.sh
+
+      - name: Upload QEMU Android engine artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: qemu-android-arm64
+          path: |
+            app/src/main/jniLibs/arm64-v8a/libqemu_system_aarch64.so
+            app/src/main/jniLibs/arm64-v8a/libqemu_img.so
+            app/src/main/assets/firmware/QEMU_EFI.fd
+          retention-days: 30

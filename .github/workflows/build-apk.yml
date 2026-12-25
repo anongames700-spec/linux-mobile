@@ -1,0 +1,70 @@
+name: Build Linux Mobile APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      include_qemu_run_id:
+        description: "Optional workflow run ID from build-qemu-android.yml"
+        required: false
+        default: ""
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+jobs:
+  native-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install CMake & compiler
+        run: sudo apt-get update && sudo apt-get install -y cmake g++
+      - name: Build and run native C++ unit tests
+        run: |
+          cmake -S tests/native -B tests/native/build
+          cmake --build tests/native/build
+          ctest --test-dir tests/native/build --output-on-failure
+
+  build-apk:
+    needs: native-tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Android SDK & NDK r27c
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK 35 & NDK r27c
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+
+      - name: Optionally download prebuilt QEMU engine artifact
+        if: ${{ github.event.inputs.include_qemu_run_id != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: qemu-android-arm64
+          run-id: ${{ github.event.inputs.include_qemu_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: .
+
+      - name: Setup Gradle 8.10.2
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      - name: Build Debug APK & Run Unit Tests
+        run: gradle --no-daemon testDebugUnitTest assembleDebug
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LinuxMobile-arm64-v8a-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 30

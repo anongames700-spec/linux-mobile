@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/lm_bg"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/nav_settings"
+            android:textColor="@color/lm_text_primary"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvSettingsDeviceInfo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="@color/lm_text_secondary"
+            android:textSize="12sp" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            app:cardBackgroundColor="@color/lm_card"
+            app:cardCornerRadius="14dp"
+            app:strokeColor="@color/lm_card_stroke"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:id="@+id/tvRamLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/lm_text_primary"
+                    android:textSize="14sp" />
+
+                <SeekBar
+                    android:id="@+id/sbRam"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <TextView
+                    android:id="@+id/tvCpuLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:textColor="@color/lm_text_primary"
+                    android:textSize="14sp" />
+
+                <SeekBar
+                    android:id="@+id/sbCpu"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="وضع التسريع"
+                    android:textColor="@color/lm_text_primary"
+                    android:textSize="14sp" />
+
+                <Spinner
+                    android:id="@+id/spAccel"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="دقة الشاشة الافتراضية"
+                    android:textColor="@color/lm_text_primary"
+                    android:textSize="14sp" />
+
+                <Spinner
+                    android:id="@+id/spResolution"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp" />
+
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/swNetwork"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="تفعيل الإنترنت (QEMU SLIRP User Network)"
+                    android:textColor="@color/lm_text_primary" />
+
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/swUse9p"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="استخدام VirtIO-9p بدلاً من VVFAT لمشاركة الملفات"
+                    android:textColor="@color/lm_text_primary" />
+
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/swAutoPauseMem"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="إيقاف مؤقت تلقائي عند نقص الذاكرة (حماية القرص)"
+                    android:textColor="@color/lm_text_primary" />
+
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/swAutoPauseThermal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="إيقاف مؤقت تلقائي عند ارتفاع الحرارة الشديد"
+                    android:textColor="@color/lm_text_primary" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSaveSettings"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/save"
+            app:backgroundTint="@color/lm_primary"
+            android:textColor="@color/lm_on_primary" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSettingsBack"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/back" />
+    </LinearLayout>
+</ScrollView>

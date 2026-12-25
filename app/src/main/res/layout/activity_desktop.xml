@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#000000">
+
+    <org.linuxmobile.core.vnc.VncDesktopView
+        android:id="@+id/desktopView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:focusable="true"
+        android:focusableInTouchMode="true" />
+
+    <!-- Connection / status overlay -->
+    <TextView
+        android:id="@+id/tvConnectionStatus"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:background="#CC111827"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="12dp"
+        android:text="جاري الاتصال بسطح مكتب Linux عبر VNC المدمج…"
+        android:textColor="@color/lm_text_primary"
+        android:textSize="14sp" />
+
+    <!-- Small toggle handle to hide/show toolbar -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnToggleToolbar"
+        style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
+        android:layout_width="40dp"
+        android:layout_height="32dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="8dp"
+        android:alpha="0.8"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:text="⋮"
+        android:textColor="@color/lm_text_primary"
+        android:textSize="16sp" />
+
+    <!-- Collapsible Mini Toolbar -->
+    <LinearLayout
+        android:id="@+id/toolbarContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:background="@color/lm_toolbar_bg"
+        android:orientation="vertical"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="6dp">
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnDeskBack"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:minWidth="0dp"
+                    android:text="اللوحة"
+                    android:textColor="@color/lm_text_primary"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/btnToggleKeyboard"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:minWidth="0dp"
+                    android:text="لوحة المفاتيح"
+                    android:textColor="@color/lm_primary"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/btnToggleTrackpad"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:minWidth="0dp"
+                    android:text="فأرة: لمس"
+                    android:textColor="@color/lm_text_primary"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/btnClipboardSend"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:minWidth="0dp"
+                    android:text="لصق"
+                    android:textColor="@color/lm_text_primary"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/btnRotate"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:minWidth="0dp"
+                    android:text="تدوير"
+                    android:textColor="@color/lm_text_primary"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/btnResetZoom"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:minWidth="0dp"
+                    android:text="إعادة ضبط التكبير"
+                    android:textColor="@color/lm_text_primary"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/btnReconnect"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:minWidth="0dp"
+                    android:text="إعادة اتصال"
+                    android:textColor="@color/lm_accent_amber"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/btnHideToolbar"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:minWidth="0dp"
+                    android:text="إخفاء"
+                    android:textColor="@color/lm_text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <!-- Extra keys bar for terminal / desktop shortcuts -->
+        <HorizontalScrollView
+            android:id="@+id/extraKeysScroll"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/extraKeysContainer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+    </LinearLayout>
+
+</FrameLayout>

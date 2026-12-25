@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Linux Mobile</string>
+    <string name="app_subtitle">QEMU ARM64 • نظام Linux حقيقي</string>
+
+    <string name="notification_channel_name">الآلة الافتراضية Linux</string>
+    <string name="notification_channel_desc">يبقي عملية QEMU قيد التشغيل ويعرض حالتها</string>
+
+    <string name="state_stopped">متوقف</string>
+    <string name="state_starting">قيد الإقلاع…</string>
+    <string name="state_running">قيد التشغيل</string>
+    <string name="state_paused">متوقف مؤقتاً</string>
+    <string name="state_stopping">قيد الإيقاف…</string>
+    <string name="state_error">خطأ في التشغيل</string>
+
+    <string name="action_start">تشغيل Linux</string>
+    <string name="action_stop">إيقاف Linux</string>
+    <string name="action_restart">إعادة تشغيل</string>
+    <string name="action_open_desktop">فتح سطح المكتب</string>
+    <string name="action_pause">إيقاف مؤقت</string>
+    <string name="action_resume">استئناف</string>
+    <string name="action_force_stop">إيقاف قسري</string>
+
+    <string name="nav_settings">إعدادات الآلة الافتراضية</string>
+    <string name="nav_distros">إدارة التوزيعات</string>
+    <string name="nav_files">مشاركة الملفات</string>
+    <string name="nav_logs">سجل أخطاء التشغيل</string>
+    <string name="nav_setup">معالج الإعداد الأولي</string>
+    <string name="nav_licenses">التراخيص والمصادر المفتوحة</string>
+
+    <string name="label_ram_usage">الذاكرة RAM</string>
+    <string name="label_cpu_usage">المعالج CPU</string>
+    <string name="label_disk_usage">القرص الافتراضي</string>
+    <string name="label_thermal">الحرارة / التسريع</string>
+    <string name="save">حفظ</string>
+    <string name="back">رجوع</string>
+    <string name="cancel">إلغاء</string>
+    <string name="confirm">تأكيد</string>
+    <string name="copy">نسخ</string>
+    <string name="share">مشاركة</string>
+    <string name="clear">مسح</string>
+</resources>
