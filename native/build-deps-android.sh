@@ -43,7 +43,6 @@ pkg-config = 'pkg-config'
 
 [properties]
 pkg_config_libdir = '$PREFIX/lib/pkgconfig'
-sys_root = '$TOOLCHAIN/sysroot'
 
 [host_machine]
 system = 'android'

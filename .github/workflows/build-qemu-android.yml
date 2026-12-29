@@ -49,12 +49,8 @@ jobs:
         run: |
           set -o pipefail
           if ! bash native/build-deps-android.sh 2>&1 | tee /tmp/deps.log; then
-            TAIL="$(tail -n 15 /tmp/deps.log | tr '\n' ' ' | cut -c1-900)"
+            TAIL="$(tail -n 20 /tmp/deps.log | tr '\n' ' ' | cut -c1-950)"
             echo "::error title=deps-failed::${TAIL}"
-            if [[ -f native/build/glib/meson-logs/meson-log.txt ]]; then
-              MLOG="$(grep -A 25 'size_t typedef' native/build/glib/meson-logs/meson-log.txt | tail -n 30 | tr '\n' ' ' | cut -c1-1200)"
-              echo "::error title=meson-log::${MLOG}"
-            fi
             exit 1
           fi
 

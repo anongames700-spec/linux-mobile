@@ -58,7 +58,9 @@ pushd "$BUILD_DIR" >/dev/null
   --enable-tcg \
   --enable-slirp \
   --enable-vnc \
-  --enable-virtfs \
+  --disable-virtfs \
+  --disable-attr \
+  --disable-cap-ng \
   --enable-tools \
   --disable-kvm \
   --disable-gtk \
