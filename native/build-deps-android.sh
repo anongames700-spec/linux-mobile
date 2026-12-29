@@ -52,9 +52,9 @@ cpu = 'aarch64'
 endian = 'little'
 
 [built-in options]
-c_args = ['-O2', '-fPIC', '-D__ANDROID_API__=${API}', '-I$PREFIX/include']
+c_args = ['-O2', '-fPIC', '-I$PREFIX/include']
 c_link_args = ['-Wl,-z,max-page-size=16384', '-L$PREFIX/lib']
-cpp_args = ['-O2', '-fPIC', '-D__ANDROID_API__=${API}', '-I$PREFIX/include']
+cpp_args = ['-O2', '-fPIC', '-I$PREFIX/include']
 cpp_link_args = ['-Wl,-z,max-page-size=16384', '-L$PREFIX/lib']
 EOF
 
@@ -114,6 +114,9 @@ pushd "$BUILD_DIR/pcre2" >/dev/null
 make -j"$(nproc)"
 make install
 popd >/dev/null
+
+# Clear autotools env flags so Meson exclusively uses android-arm64-cross.ini
+unset CFLAGS CXXFLAGS LDFLAGS
 
 # 4. GLib 2.80 (static + proxy-libintl fallback + Bionic iconv on API 28+)
 GLIB_VER="2.80.5"
