@@ -40,13 +40,24 @@ fi
 if [[ ! -d "$SRC_DIR" ]]; then
   mkdir -p "$ROOT_DIR/src" "$ROOT_DIR/build"
   echo ">>> Fetching QEMU ${QEMU_VER}..."
-  curl -fSL --retry 3 --retry-delay 2 "https://download.qemu.org/qemu-${QEMU_VER}.tar.xz" -o "$ROOT_DIR/build/qemu.tar.xz"
+  curl -fsSL --retry 3 --retry-delay 2 "https://download.qemu.org/qemu-${QEMU_VER}.tar.xz" -o "$ROOT_DIR/build/qemu.tar.xz"
   mkdir -p "$SRC_DIR"
   tar -xf "$ROOT_DIR/build/qemu.tar.xz" -C "$SRC_DIR" --strip-components=1
 fi
 
 mkdir -p "$BUILD_DIR" "$JNILIBS_DIR" "$FW_DIR"
 
+# Create cross-compile wrapper pkg-config with static support
+cat > "$BUILD_DIR/pkg-config-android" <<EOF
+#!/usr/bin/env bash
+export PKG_CONFIG_LIBDIR="$PREFIX/lib/pkgconfig"
+export PKG_CONFIG_PATH="$PREFIX/lib/pkgconfig"
+exec pkg-config --static "\$@"
+EOF
+chmod +x "$BUILD_DIR/pkg-config-android"
+export PKG_CONFIG="$BUILD_DIR/pkg-config-android"
+
+echo ">>> Configuring QEMU ${QEMU_VER} for aarch64-linux-android${API}..."
 pushd "$BUILD_DIR" >/dev/null
 "$SRC_DIR/configure" \
   --cc="${TOOLCHAIN}/bin/${TARGET}${API}-clang" \
@@ -58,22 +69,51 @@ pushd "$BUILD_DIR" >/dev/null
   --enable-tcg \
   --enable-slirp \
   --enable-vnc \
+  --enable-tools \
+  --disable-kvm \
   --disable-virtfs \
   --disable-attr \
   --disable-cap-ng \
-  --enable-tools \
-  --disable-kvm \
   --disable-gtk \
   --disable-sdl \
   --disable-spice \
   --disable-curses \
+  --disable-vnc-sasl \
+  --disable-vnc-jpeg \
+  --disable-gnutls \
+  --disable-gcrypt \
+  --disable-nettle \
+  --disable-curl \
+  --disable-libssh \
+  --disable-libusb \
+  --disable-seccomp \
+  --disable-selinux \
+  --disable-zstd \
+  --disable-lzo \
+  --disable-snappy \
+  --disable-bzip2 \
+  --disable-libxml2 \
+  --disable-linux-io-uring \
+  --disable-libaio \
+  --disable-opengl \
+  --disable-virglrenderer \
+  --disable-pa \
+  --disable-alsa \
+  --disable-oss \
+  --disable-jack \
+  --disable-pipewire \
+  --disable-pulse \
   --disable-docs \
   --disable-werror \
   --disable-tests \
   --disable-qom-cast-debug \
-  --extra-cflags="-O2 -fPIE -I${PREFIX}/include -D__ANDROID_API__=${API}" \
+  --disable-user \
+  --disable-linux-user \
+  --disable-bsd-user \
+  --extra-cflags="-O2 -fPIE -I${PREFIX}/include" \
   --extra-ldflags="-pie -Wl,-z,max-page-size=16384 -L${PREFIX}/lib -llog -landroid"
 
+echo ">>> Building qemu-system-aarch64 and qemu-img..."
 ninja -j"$(nproc)" qemu-system-aarch64 qemu-img
 popd >/dev/null
 

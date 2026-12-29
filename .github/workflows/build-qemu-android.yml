@@ -62,7 +62,7 @@ jobs:
         run: |
           set -o pipefail
           if ! bash native/build-qemu-android.sh 2>&1 | tee /tmp/qemu.log; then
-            TAIL="$(tail -n 15 /tmp/qemu.log | tr '\n' ' ' | cut -c1-900)"
+            TAIL="$(tr '\r' '\n' < /tmp/qemu.log | grep -v '^$' | tail -n 25 | tr '\n' ' ' | cut -c1-1200)"
             echo "::error title=qemu-failed::${TAIL}"
             exit 1
           fi
