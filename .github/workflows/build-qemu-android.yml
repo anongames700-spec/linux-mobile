@@ -25,8 +25,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            build-essential python3 python3-venv python3-pip meson ninja-build \
-            pkg-config curl xz-utils bzip2 flex bison git
+            build-essential python3 python3-venv python3-pip python3-packaging \
+            meson ninja-build pkg-config curl xz-utils bzip2 flex bison git libglib2.0-bin
 
       - name: Setup Android NDK r27c
         uses: nttld/setup-ndk@v1
@@ -39,21 +39,33 @@ jobs:
         uses: actions/cache@v4
         with:
           path: native/out/arm64-v8a
-          key: qemu-deps-android-arm64-${{ hashFiles('native/build-deps-android.sh') }}
+          key: qemu-deps-android-arm64-api28-${{ hashFiles('native/build-deps-android.sh') }}
 
       - name: Cross-compile dependencies
         if: steps.cache-deps.outputs.cache-hit != 'true'
         env:
           ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
-          ANDROID_API: "26"
-        run: bash native/build-deps-android.sh
+          ANDROID_API: "28"
+        run: |
+          set -o pipefail
+          if ! bash native/build-deps-android.sh 2>&1 | tee /tmp/deps.log; then
+            TAIL="$(tail -n 15 /tmp/deps.log | tr '\n' ' ' | cut -c1-900)"
+            echo "::error title=deps-failed::${TAIL}"
+            exit 1
+          fi
 
       - name: Cross-compile QEMU system emulator & qemu-img
         env:
           ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
-          ANDROID_API: "26"
+          ANDROID_API: "28"
           QEMU_VER: ${{ github.event.inputs.qemu_version || '9.1.2' }}
-        run: bash native/build-qemu-android.sh
+        run: |
+          set -o pipefail
+          if ! bash native/build-qemu-android.sh 2>&1 | tee /tmp/qemu.log; then
+            TAIL="$(tail -n 15 /tmp/qemu.log | tr '\n' ' ' | cut -c1-900)"
+            echo "::error title=qemu-failed::${TAIL}"
+            exit 1
+          fi
 
       - name: Upload QEMU Android engine artifacts
         uses: actions/upload-artifact@v4

@@ -38,12 +38,19 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Setup Android SDK & NDK r27c
-        uses: android-actions/setup-android@v3
-
-      - name: Install SDK 35 & NDK r27c
+      - name: Setup Android SDK & NDK r27c (using runner SDK)
         run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SDKMANAGER="$(find "$SDK/cmdline-tools" -name sdkmanager | sort | tail -n 1)"
+          if [[ -z "$SDKMANAGER" ]]; then
+            echo "::error title=sdkmanager-missing::Could not locate sdkmanager under $SDK"
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+          echo "ANDROID_NDK_HOME=$SDK/ndk/27.2.12479018" >> "$GITHUB_ENV"
 
       - name: Optionally download prebuilt QEMU engine artifact
         if: ${{ github.event.inputs.include_qemu_run_id != '' }}
@@ -60,7 +67,13 @@ jobs:
           gradle-version: "8.10.2"
 
       - name: Build Debug APK & Run Unit Tests
-        run: gradle --no-daemon testDebugUnitTest assembleDebug
+        run: |
+          set -o pipefail
+          if ! gradle --no-daemon testDebugUnitTest assembleDebug 2>&1 | tee /tmp/gradle.log; then
+            TAIL="$(tail -n 25 /tmp/gradle.log | tr '\n' ' ' | cut -c1-900)"
+            echo "::error title=gradle-failed::${TAIL}"
+            exit 1
+          fi
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4

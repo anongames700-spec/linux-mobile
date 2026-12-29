@@ -6,7 +6,7 @@ set -euo pipefail
 # permits execve() without root (W^X compliant).
 
 QEMU_VER="${QEMU_VER:-9.1.2}"
-API="${ANDROID_API:-26}"
+API="${ANDROID_API:-28}"
 NDK_HOME="${ANDROID_NDK_HOME:-${ANDROID_NDK_ROOT:-}}"
 if [[ -z "$NDK_HOME" || ! -d "$NDK_HOME" ]]; then
   echo "ERROR: Set ANDROID_NDK_HOME to Android NDK r27c path." >&2
@@ -26,6 +26,11 @@ TARGET="aarch64-linux-android"
 export PATH="$TOOLCHAIN/bin:$PATH"
 export PKG_CONFIG_LIBDIR="$PREFIX/lib/pkgconfig"
 export PKG_CONFIG_PATH="$PREFIX/lib/pkgconfig"
+export AR="$TOOLCHAIN/bin/llvm-ar"
+export RANLIB="$TOOLCHAIN/bin/llvm-ranlib"
+export NM="$TOOLCHAIN/bin/llvm-nm"
+export STRIP="$TOOLCHAIN/bin/llvm-strip"
+export OBJCOPY="$TOOLCHAIN/bin/llvm-objcopy"
 
 if [[ ! -f "$PREFIX/lib/libslirp.a" ]]; then
   echo ">>> Dependencies missing; running build-deps-android.sh first..."
@@ -35,7 +40,7 @@ fi
 if [[ ! -d "$SRC_DIR" ]]; then
   mkdir -p "$ROOT_DIR/src" "$ROOT_DIR/build"
   echo ">>> Fetching QEMU ${QEMU_VER}..."
-  curl -fSL "https://download.qemu.org/qemu-${QEMU_VER}.tar.xz" -o "$ROOT_DIR/build/qemu.tar.xz"
+  curl -fSL --retry 3 --retry-delay 2 "https://download.qemu.org/qemu-${QEMU_VER}.tar.xz" -o "$ROOT_DIR/build/qemu.tar.xz"
   mkdir -p "$SRC_DIR"
   tar -xf "$ROOT_DIR/build/qemu.tar.xz" -C "$SRC_DIR" --strip-components=1
 fi
@@ -44,12 +49,12 @@ mkdir -p "$BUILD_DIR" "$JNILIBS_DIR" "$FW_DIR"
 
 pushd "$BUILD_DIR" >/dev/null
 "$SRC_DIR/configure" \
-  --cross-prefix="${TOOLCHAIN}/bin/llvm-" \
   --cc="${TOOLCHAIN}/bin/${TARGET}${API}-clang" \
   --cxx="${TOOLCHAIN}/bin/${TARGET}${API}-clang++" \
   --host-cc="$(command -v gcc)" \
-  --prefix="$PREFIX" \
+  --cpu=aarch64 \
   --target-list=aarch64-softmmu \
+  --prefix="$PREFIX" \
   --enable-tcg \
   --enable-slirp \
   --enable-vnc \
@@ -67,7 +72,7 @@ pushd "$BUILD_DIR" >/dev/null
   --extra-cflags="-O2 -fPIE -I${PREFIX}/include -D__ANDROID_API__=${API}" \
   --extra-ldflags="-pie -Wl,-z,max-page-size=16384 -L${PREFIX}/lib -llog -landroid"
 
-make -j"$(nproc)" qemu-system-aarch64 qemu-img
+ninja -j"$(nproc)" qemu-system-aarch64 qemu-img
 popd >/dev/null
 
 # Package binaries as lib*.so so Android extracts them into nativeLibraryDir with +x context
