@@ -88,16 +88,16 @@ for flag in \
   --disable-virglrenderer \
   --disable-docs \
   --disable-werror \
-  --disable-tests \
   --disable-qom-cast-debug \
   --disable-user \
   --disable-linux-user \
   --disable-bsd-user; do
   opt="${flag#--disable-}"
-  if grep -q -- "$opt" <<< "$HELP_OUT"; then
+  if grep -qE -- "^[[:space:]]*(--disable-${opt}|${opt})([[:space:]=]|$)" <<< "$HELP_OUT"; then
     OPTIONAL_FLAGS+=("$flag")
   fi
 done
+echo ">>> Enabled optional disable flags: ${OPTIONAL_FLAGS[*]}"
 
 echo ">>> Configuring QEMU ${QEMU_VER} for aarch64-linux-android${API}..."
 pushd "$BUILD_DIR" >/dev/null
