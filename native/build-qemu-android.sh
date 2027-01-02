@@ -99,9 +99,27 @@ for flag in \
 done
 echo ">>> Enabled optional disable flags: ${OPTIONAL_FLAGS[*]}"
 
-echo ">>> Configuring QEMU ${QEMU_VER} for aarch64-linux-android${API}..."
+# Symlink LLVM/NDK tools under aarch64-linux-android-* so QEMU's configure
+# switches Meson into cross-build mode (avoids native sanity test Exec format error).
+CROSS_BIN="$BUILD_DIR/cross-bin"
+mkdir -p "$CROSS_BIN"
+ln -sf "${TOOLCHAIN}/bin/${TARGET}${API}-clang"   "$CROSS_BIN/${TARGET}-gcc"
+ln -sf "${TOOLCHAIN}/bin/${TARGET}${API}-clang"   "$CROSS_BIN/${TARGET}-cc"
+ln -sf "${TOOLCHAIN}/bin/${TARGET}${API}-clang++" "$CROSS_BIN/${TARGET}-g++"
+ln -sf "${TOOLCHAIN}/bin/${TARGET}${API}-clang++" "$CROSS_BIN/${TARGET}-c++"
+ln -sf "${TOOLCHAIN}/bin/llvm-ar"                 "$CROSS_BIN/${TARGET}-ar"
+ln -sf "${TOOLCHAIN}/bin/llvm-ranlib"             "$CROSS_BIN/${TARGET}-ranlib"
+ln -sf "${TOOLCHAIN}/bin/llvm-nm"                 "$CROSS_BIN/${TARGET}-nm"
+ln -sf "${TOOLCHAIN}/bin/llvm-strip"              "$CROSS_BIN/${TARGET}-strip"
+ln -sf "${TOOLCHAIN}/bin/llvm-objcopy"            "$CROSS_BIN/${TARGET}-objcopy"
+ln -sf "${TOOLCHAIN}/bin/llvm-objdump"            "$CROSS_BIN/${TARGET}-objdump"
+ln -sf "$BUILD_DIR/pkg-config-android"            "$CROSS_BIN/${TARGET}-pkg-config"
+export PATH="$CROSS_BIN:$PATH"
+
+echo ">>> Configuring QEMU ${QEMU_VER} for aarch64-linux-android${API} (cross build)..."
 pushd "$BUILD_DIR" >/dev/null
 "$SRC_DIR/configure" \
+  --cross-prefix="${TARGET}-" \
   --cc="${TOOLCHAIN}/bin/${TARGET}${API}-clang" \
   --cxx="${TOOLCHAIN}/bin/${TARGET}${API}-clang++" \
   --host-cc="$(command -v gcc)" \
