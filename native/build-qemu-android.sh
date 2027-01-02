@@ -57,19 +57,9 @@ EOF
 chmod +x "$BUILD_DIR/pkg-config-android"
 export PKG_CONFIG="$BUILD_DIR/pkg-config-android"
 
-echo ">>> Configuring QEMU ${QEMU_VER} for aarch64-linux-android${API}..."
-pushd "$BUILD_DIR" >/dev/null
-"$SRC_DIR/configure" \
-  --cc="${TOOLCHAIN}/bin/${TARGET}${API}-clang" \
-  --cxx="${TOOLCHAIN}/bin/${TARGET}${API}-clang++" \
-  --host-cc="$(command -v gcc)" \
-  --cpu=aarch64 \
-  --target-list=aarch64-softmmu \
-  --prefix="$PREFIX" \
-  --enable-tcg \
-  --enable-slirp \
-  --enable-vnc \
-  --enable-tools \
+HELP_OUT="$("$SRC_DIR/configure" --help)"
+OPTIONAL_FLAGS=()
+for flag in \
   --disable-kvm \
   --disable-virtfs \
   --disable-attr \
@@ -92,24 +82,38 @@ pushd "$BUILD_DIR" >/dev/null
   --disable-lzo \
   --disable-snappy \
   --disable-bzip2 \
-  --disable-libxml2 \
   --disable-linux-io-uring \
   --disable-libaio \
   --disable-opengl \
   --disable-virglrenderer \
-  --disable-pa \
-  --disable-alsa \
-  --disable-oss \
-  --disable-jack \
-  --disable-pipewire \
-  --disable-pulse \
   --disable-docs \
   --disable-werror \
   --disable-tests \
   --disable-qom-cast-debug \
   --disable-user \
   --disable-linux-user \
-  --disable-bsd-user \
+  --disable-bsd-user; do
+  opt="${flag#--disable-}"
+  if grep -q -- "$opt" <<< "$HELP_OUT"; then
+    OPTIONAL_FLAGS+=("$flag")
+  fi
+done
+
+echo ">>> Configuring QEMU ${QEMU_VER} for aarch64-linux-android${API}..."
+pushd "$BUILD_DIR" >/dev/null
+"$SRC_DIR/configure" \
+  --cc="${TOOLCHAIN}/bin/${TARGET}${API}-clang" \
+  --cxx="${TOOLCHAIN}/bin/${TARGET}${API}-clang++" \
+  --host-cc="$(command -v gcc)" \
+  --cpu=aarch64 \
+  --target-list=aarch64-softmmu \
+  --prefix="$PREFIX" \
+  --enable-tcg \
+  --enable-slirp \
+  --enable-vnc \
+  --enable-tools \
+  --audio-drv-list= \
+  "${OPTIONAL_FLAGS[@]}" \
   --extra-cflags="-O2 -fPIE -I${PREFIX}/include" \
   --extra-ldflags="-pie -Wl,-z,max-page-size=16384 -L${PREFIX}/lib -llog -landroid"
 

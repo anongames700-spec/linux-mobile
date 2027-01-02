@@ -34,14 +34,15 @@ jobs:
         with:
           ndk-version: r27c
 
-      - name: Build QEMU runtime deps (cacheable)
+      - name: Restore QEMU runtime deps cache
         id: cache-deps
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: native/out/arm64-v8a
           key: qemu-deps-android-arm64-api28-${{ hashFiles('native/build-deps-android.sh') }}
 
       - name: Cross-compile dependencies
+        id: build-deps
         if: steps.cache-deps.outputs.cache-hit != 'true'
         env:
           ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
@@ -53,6 +54,13 @@ jobs:
             echo "::error title=deps-failed::${TAIL}"
             exit 1
           fi
+
+      - name: Save QEMU runtime deps cache
+        if: steps.build-deps.outcome == 'success' && steps.cache-deps.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: native/out/arm64-v8a
+          key: qemu-deps-android-arm64-api28-${{ hashFiles('native/build-deps-android.sh') }}
 
       - name: Cross-compile QEMU system emulator & qemu-img
         env:
