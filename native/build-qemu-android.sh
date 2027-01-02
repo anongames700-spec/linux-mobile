@@ -45,6 +45,32 @@ if [[ ! -d "$SRC_DIR" ]]; then
   tar -xf "$ROOT_DIR/build/qemu.tar.xz" -C "$SRC_DIR" --strip-components=1
 fi
 
+# Android Bionic libc omits POSIX shm_open()/shm_unlink(); stub memory-backend-shm cleanly
+# so the remaining QEMU system emulator compiles without pulling glibc/librt.
+python3 - "$SRC_DIR/backends/hostmem-shm.c" <<'PY'
+import pathlib, sys
+p = pathlib.Path(sys.argv[1])
+if p.exists():
+    txt = p.read_text()
+    if "LINUX_MOBILE_ANDROID_SHM_PATCH" not in txt:
+        patch = """/* LINUX_MOBILE_ANDROID_SHM_PATCH */
+#ifdef __ANDROID__
+#include <errno.h>
+#ifndef shm_open
+static inline int lm_shm_open(const char *name, int oflag, mode_t mode) { (void)name; (void)oflag; (void)mode; errno = ENOSYS; return -1; }
+#define shm_open lm_shm_open
+#endif
+#ifndef shm_unlink
+static inline int lm_shm_unlink(const char *name) { (void)name; errno = ENOSYS; return -1; }
+#define shm_unlink lm_shm_unlink
+#endif
+#endif
+"""
+        txt = txt.replace('#include "qemu/osdep.h"', '#include "qemu/osdep.h"\n' + patch, 1)
+        p.write_text(txt)
+        print(">>> Patched backends/hostmem-shm.c for Android Bionic")
+PY
+
 mkdir -p "$BUILD_DIR" "$JNILIBS_DIR" "$FW_DIR"
 
 # Create cross-compile wrapper pkg-config with static support

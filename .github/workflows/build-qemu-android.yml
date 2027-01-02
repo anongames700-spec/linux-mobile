@@ -70,8 +70,11 @@ jobs:
         run: |
           set -o pipefail
           if ! bash native/build-qemu-android.sh 2>&1 | tee /tmp/qemu.log; then
-            TAIL="$(tr '\r' '\n' < /tmp/qemu.log | grep -v '^$' | tail -n 25 | tr '\n' ' ' | cut -c1-1200)"
-            echo "::error title=qemu-failed::${TAIL}"
+            ERRS="$(grep -E 'error:|fatal error:|FAILED:|undefined reference' /tmp/qemu.log | tail -n 15 | tr '\n' ' ' | cut -c1-1200)"
+            if [[ -z "$ERRS" ]]; then
+              ERRS="$(tr '\r' '\n' < /tmp/qemu.log | grep -v '^$' | tail -n 20 | tr '\n' ' ' | cut -c1-1200)"
+            fi
+            echo "::error title=qemu-failed::${ERRS}"
             exit 1
           fi
 
