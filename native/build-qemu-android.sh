@@ -89,6 +89,14 @@ for flag in \
   --disable-docs \
   --disable-werror \
   --disable-qom-cast-debug \
+  --disable-vhost-user \
+  --disable-vhost-kernel \
+  --disable-vhost-net \
+  --disable-vhost-crypto \
+  --disable-vhost-vdpa \
+  --disable-vhost-user-blk-server \
+  --disable-libvduse \
+  --disable-vduse-blk-export \
   --disable-user \
   --disable-linux-user \
   --disable-bsd-user; do
